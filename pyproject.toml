@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "smartaudit"
+version = "0.1.0"
+description = "AI-Powered Smart Contract Security Auditor powered by Xiaomi MiMo"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "SmartAudit Team"},
+]
+keywords = ["smart-contract", "security", "audit", "solidity", "ai", "mimo"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "httpx>=0.25.0",
+    "rich>=13.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "black>=23.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/dpk-jr/smartaudit"
+Documentation = "https://github.com/dpk-jr/smartaudit#readme"
+Repository = "https://github.com/dpk-jr/smartaudit"
+Issues = "https://github.com/dpk-jr/smartaudit/issues"
+
+[project.scripts]
+smartaudit = "smartaudit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["smartaudit*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
