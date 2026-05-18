@@ -1,7 +1,6 @@
 """Core SmartAudit auditor powered by MiMo."""
 
 import os
-import re
 import json
 import time
 from pathlib import Path
@@ -134,13 +133,41 @@ Respond ONLY with JSON objects, one per line. If no vulnerabilities found, respo
         """Parse MiMo response into Finding objects."""
         findings = []
 
-        # Try to extract JSON objects from response
-        json_pattern = r'\{[^{}]+\}'
-        matches = re.findall(json_pattern, response)
+        # Try multiple parsing strategies
+        # Strategy 1: Try parsing the whole response as JSON array
+        try:
+            data = json.loads(response.strip())
+            if isinstance(data, list):
+                items = data
+            else:
+                items = [data]
+        except json.JSONDecodeError:
+            items = []
 
-        for match in matches:
+        # Strategy 2: Extract JSON objects using json.JSONDecoder
+        if not items:
+            decoder = json.JSONDecoder()
+            pos = 0
+            while pos < len(response):
+                try:
+                    # Skip whitespace
+                    while pos < len(response) and response[pos] in ' \t\n\r':
+                        pos += 1
+                    if pos >= len(response):
+                        break
+                    # Try to decode from this position
+                    obj, end_idx = decoder.raw_decode(response, pos)
+                    if isinstance(obj, dict):
+                        items.append(obj)
+                    pos += end_idx
+                except json.JSONDecodeError:
+                    pos += 1
+
+        # Process found items
+        for data in items:
             try:
-                data = json.loads(match)
+                if not isinstance(data, dict):
+                    continue
                 if not all(k in data for k in ["id", "title", "severity"]):
                     continue
 
@@ -170,7 +197,7 @@ Respond ONLY with JSON objects, one per line. If no vulnerabilities found, respo
                 )
                 findings.append(finding)
 
-            except (json.JSONDecodeError, KeyError):
+            except (KeyError, AttributeError):
                 continue
 
         # Sort by severity
